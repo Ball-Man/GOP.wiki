@@ -21,6 +21,12 @@ Of course I decided to use OOP, which means classes. Let's discuss the different
 ### Utility
 I wrote some utility classes, which are essencially ugly clones of some of the classes you can find in the std namespace. I made this choice since using std classes wasn't allowed by project rules(at least, I guess, since they over-simplify the work), but I believe there's no problem if I implemented them from zero.
 In my case, I (re)implemented the string class(renamed String) and the template vector class(renamed Vector) which are essentially two of the most common and comfortable classes out there(seriously, I can't handle using cstrings anymore; We're in 2k18).
+#### String
+I've implemented the string class as easily as possible. It manages an heap-allocated vector of chars, and uses cstring functions to make operations between strings. The vector is deallocated thanks to the destructor.
+I've also implemented the main operators for strings: +, +=, =, <<, >>(to work with std streams).
+To be honest the input stream operator(>>) is pretty uncomfortable, that's why I also implemented the getline function which of course relates to the std getline function and which is much more reliable.
+#### Vector
+The vector class isn't much more complex than the string one. The principle at its base is the same, an heap-allocated vector(a generic type this time, thanks to templates), which is destroyed thanks to the destructor. The peculiarity of the vector class is its capacity. The string class is oversimplified, and manages capacity just when it needs to contain bigger strings, but the vector class is always initialized to a capacity which is the smallest power of 2 which can contain the given amount of data. This means that if e.g. our vector's capacity is 4 and we exceed it with a 5 elements request the capacity will be updated to the next power of 2, which is 8, creating enough room for any more additions.
 ### Game management
 The game management is earned by different classes combined together thanks to the power of magic. Anyway, I won't be explaining every single class since some of them are just 'utility' classes, similarly to the previous discusses utility branch of the project(e.g. we have two non-classes, which are just functions in namespaces: rnd and screen, which helps managing pseudo-random numbers and screen output).
 The main 'management' classes are:
@@ -37,3 +43,8 @@ But let's now talk about the main characters of this relation. Square and Card a
 
 The relations between the main classes can be synthetized thanks to this simple UML:
 ![](http://ballman.altervista.org/gopuml.png)
+### The game setup
+Okay, okay, this is fine, but how does the game generates the gameboard and the card deck?
+Easy, the gameboard is subdivided into cells, called squares. Each one of them can be empty, or have some special effect. At first, the game generates a random number of empty squares(min and max number of squares are in-code constants). After that, the game reads from a file called 'squares.mx', which contains all the special squares I wanted to define, and then shuffles all the special squares with the previously generated empty squares. The result is a random gameboard, which always contains the same amount of special squares, but which varies is length and density.
+About the cards, the deck ISN'T random. A realistic deck isn't random-generated, but just shuffled. That's why I decided to define all the cards in a second file, called 'cards.mx'. The game reads all the cards and shuffles them. The result is a deck of cards, which is always the same, but every time with a different order. The deck management wants to mime a real deck; In fact, every drawn card is immediately discarded, and when no cards are left, the deck is shuffled again.
+
